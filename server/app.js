@@ -1,10 +1,9 @@
 const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
-const session = require('express-session');
+const cookieSession = require('cookie-session');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
-const { SqliteSessionStore } = require('./lib/session-store');
 const { getSetting, AppError, asyncRoute, safeText, safeIp } = require('./lib/helpers');
 const { makeAuthRouter } = require('./routes/auth');
 const { makeUserRouter } = require('./routes/user');
@@ -58,23 +57,15 @@ function createApp({ db, env = process.env, encryptionKey }) {
   }));
   app.use(express.json({ limit: '1mb', strict: true }));
   app.use(express.urlencoded({ extended: false, limit: '16kb' }));
-  app.use(session({
+  app.use(cookieSession({
     name: 'vestrix.sid',
-    secret: env.SESSION_SECRET || 'development-session-secret-change-me',
-    store: new SqliteSessionStore(db),
-    resave: false,
-    saveUninitialized: false,
-    // Avoid stale in-flight anonymous responses overwriting the regenerated
-    // authentication cookie after login. Session cookies have a 24-hour lifetime.
-    rolling: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: secureSessionCookies ? 'none' : 'lax',
-      secure: secureSessionCookies,
-      partitioned: secureSessionCookies,
-      maxAge: 24 * 60 * 60 * 1000,
-      path: '/',
-    },
+    keys: [env.SESSION_SECRET || 'development-session-secret-change-me'],
+    maxAge: 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: secureSessionCookies ? 'none' : 'lax',
+    secure: secureSessionCookies,
+    signed: true,
+    partitioned: secureSessionCookies,
   }));
   const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again shortly.' } } });
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: { code: 'AUTH_RATE_LIMITED', message: 'Too many account requests. Please wait before trying again.' } } });

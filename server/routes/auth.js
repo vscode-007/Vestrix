@@ -211,10 +211,12 @@ function requireMailConfigured(env) {
 }
 
 function regenerateSession(req) {
-  return new Promise((resolve, reject) => req.session.regenerate((error) => error ? reject(error) : resolve()));
+  req.session = {};
+  return Promise.resolve();
 }
 function destroySession(req) {
-  return new Promise((resolve, reject) => req.session.destroy((error) => error ? reject(error) : resolve()));
+  req.session = null;
+  return Promise.resolve();
 }
 
 module.exports = { makeAuthRouter };

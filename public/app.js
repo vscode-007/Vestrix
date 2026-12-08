@@ -1,4 +1,3 @@
-
 function modalForm(title, subtitle, form) { openModal(title, form, { subtitle }); }
 function taskSubmitModal(id) {
   api('/api/tasks').then((data) => {
@@ -160,7 +159,16 @@ async function handleSubmit(event) {
     let result;
     switch(kind){
       case 'login':
-        result=await api('/api/auth/login',{method:'POST',body:{email:values.email,password:values.password}}); state.user=result.user;state.membership=result.membership||null;state.csrf=result.csrfToken;state.authMode='login';state.route=isAdmin()?'admin':'dashboard';history.replaceState({},'',`#/${state.route}`);toast('Signed in securely.');render();break;
+        result=await api('/api/auth/login',{method:'POST',body:{email:values.email,password:values.password}});
+        state.user=result.user;
+        state.membership=result.membership||null;
+        state.csrf=result.csrfToken;
+        state.authMode='login';
+        state.route=isAdmin()?'admin':'dashboard';
+        history.replaceState({},'',`#/${state.route}`);
+        toast('Signed in securely.');
+        render();
+        break;
       case 'register':
         if(!values.acceptTerms) throw new Error('Accept the terms and risk disclosures to continue.');
         result=await api('/api/auth/register',{method:'POST',body:{...values,countryId:Number(values.countryId),stateId:Number(values.stateId),cityId:Number(values.cityId),referralCode:values.referralCode||state.referralCode}});toast(result.message);state.authMode='login';renderAuth();break;
@@ -357,7 +365,7 @@ async function handleLocationChange(event) {
     if(opay&&currency&&opayOption)currency.value=opayOption.dataset.currency||'NGN';
     updateDepositAmountMinimum(form);
     if(manualReference)manualReference.hidden=opay;
-    if(referenceInput){referenceInput.disabled=opay;if(opay)referenceInput.value='';}
+    if(referenceInput){referenceInput.disabled=opay;referenceInput.value='';}
     return;
   }
   if(target.matches('[data-deposit-currency]')){
