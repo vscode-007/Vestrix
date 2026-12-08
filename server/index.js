@@ -6,6 +6,7 @@ const { encryptionKey, hashPassword } = require('./lib/crypto');
 const { createSubscription, getFreePlan } = require('./services/memberships');
 const { nowIso, audit } = require('./lib/helpers');
 const { startJobs } = require('./jobs');
+const { provisionDemoAccount, provisionAdminAccount } = require('./services/accounts');
 
 async function bootstrapAdmin(db, env) {
   const email = String(env.BOOTSTRAP_ADMIN_EMAIL || '').trim().toLowerCase();
@@ -59,6 +60,8 @@ async function main() {
   const key = encryptionKey(env);
   const db = await createDatabase();
   await bootstrapAdmin(db, env);
+  await provisionDemoAccount(db);
+  await provisionAdminAccount(db);
   const app = createApp({ db, env, encryptionKey: key });
   const port = Number(env.PORT || 3000);
   const server = app.listen(port, '0.0.0.0', () => {
