@@ -1,0 +1,28 @@
+{
+  "name": "vestrix-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Modular task, survey, referral, investment and wallet platform foundation",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "worker": "node server/worker.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.1",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "nodemailer": "^10.6.4",
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  }
+}
